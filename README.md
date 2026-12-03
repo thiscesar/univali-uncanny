@@ -3,6 +3,11 @@
 Jogo de terror em primeira pessoa feito em **Java + LWJGL 3 (OpenGL 3.3)** para a disciplina de
 Computação Gráfica da **Univali**, construído sobre o projeto de OpenGL do professor.
 
+<p align="center">
+  <img src="imagens/menu.jpg" width="49%" alt="O menu: a Univali à noite, entre as árvores">
+  <img src="imagens/corredor.jpg" width="49%" alt="O corredor da Univali, com a escopeta e a lanterna">
+</p>
+
 Você acorda na carteira, sozinho, com o relógio parado em 23:58. O professor não aceita ninguém
 sem as três provas (**M1, M2 e M3**), e elas estão perdidas na floresta em volta do campus. No
 balcão do saguão, uma escopeta e a carta de quem tentou sair antes de você.
