@@ -41,12 +41,20 @@ import util.Caminhos;
  * Univali, o comprimento do caminho até cada prova e a aptidão completa do jogo. O erro do caminho
  * é medido duas vezes: na grade de 4 m (a que o AG usa) e na de 2 m (a das trilhas, que o AG nunca viu).
  *
- * Uso: ExperimentoAEstrela [quantas seeds] [arquivo .csv de saída]
+ * O relevo pode ser o do jogo ou um dos experimentais (ver ExperimentoRelevoCaminho):
+ *   jogo          - o perfil FLORESTA, como o jogo gera;
+ *   agua          - mais água (22%), sem o termo de caminho (o controle);
+ *   agua+caminho  - mais água, com o relevo evoluído também pela tortuosidade.
+ *
+ * Uso: ExperimentoAEstrela [quantas seeds] [arquivo .csv de saída] [relevo]
  */
 public final class ExperimentoAEstrela {
 
 	/** Os mesmos valores com que a tela de carregamento monta o chão: 1 m entre pontos, alturas em centímetros. */
 	private static final float METROS_ENTRE_PONTOS = 1f, METROS_POR_UNIDADE = 0.01f;
+
+	/** O alvo de tortuosidade do relevo "agua+caminho" (1,25 = caminhos 25% mais longos que o livre). */
+	private static final double ALVO_TORTUOSIDADE = 1.25;
 
 	private static final String[] CONDICOES = { "AG com A*", "AG linha reta", "Busca aleatória", "Sorteio ligado",
 			"Sorteio livre" };
@@ -63,6 +71,7 @@ public final class ExperimentoAEstrela {
 	public static void main(String[] args) throws IOException {
 		int seeds = args.length > 0 ? Integer.parseInt(args[0]) : 100;
 		File saida = args.length > 1 ? new File(Caminhos.pastaBase(), args[1]) : null;
+		String relevo = args.length > 2 ? args[2] : "jogo";
 
 		Map<String, List<Medida>> medidas = new LinkedHashMap<>();
 		for (String c : CONDICOES) medidas.put(c, new ArrayList<>());
@@ -71,7 +80,13 @@ public final class ExperimentoAEstrela {
 		int semLugar = 0;
 
 		for (long seed = 1; seed <= seeds; seed++) {
-			int[][] alturas = GeradorTerreno.gerar(PerfilTerreno.FLORESTA, seed, (geracao, terreno, fitness) -> {});
+			int[][] alturas = switch (relevo) {
+			case "jogo" -> GeradorTerreno.gerar(PerfilTerreno.FLORESTA, seed, (geracao, terreno, fitness) -> {});
+			case "agua" -> ExperimentoRelevoCaminho.alturas(ExperimentoRelevoCaminho.perfilAgua(), false, 0, seed);
+			case "agua+caminho" -> ExperimentoRelevoCaminho.alturas(ExperimentoRelevoCaminho.perfilAgua(), true,
+					ALVO_TORTUOSIDADE, seed);
+			default -> throw new IllegalArgumentException("relevo desconhecido: " + relevo);
+			};
 			ConsultaAltura chao = new ConsultaAltura(alturas, METROS_ENTRE_PONTOS, METROS_POR_UNIDADE);
 			GradeCaminhada grade = new GradeCaminhada(chao, 4);   // a grade em que o AG trabalha
 			GradeCaminhada fina = new GradeCaminhada(chao, 2);    // a grade das trilhas finais
@@ -117,6 +132,8 @@ public final class ExperimentoAEstrela {
 				linhas.forEach(w::println);
 			}
 		}
+		System.out.println();
+		System.out.println("Relevo: " + relevo);
 		resumir(medidas, seeds, semLugar, saida);
 	}
 

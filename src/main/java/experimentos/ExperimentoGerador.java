@@ -46,7 +46,7 @@ public final class ExperimentoGerador {
 	private static final float DISTANCIA_MINIMA = 80f;
 
 	/** O que foi medido do relevo de uma seed. */
-	private record Relevo(double agua, double rugosidade, double obstaculo, double maiorRegiao, double tortuosidade,
+	record Relevo(double agua, double rugosidade, double obstaculo, double maiorRegiao, double tortuosidade,
 			double tortuosidadeP90, double tortuosidadeMaxima, int semCaminho) {}
 
 	private ExperimentoGerador() {}
@@ -89,7 +89,7 @@ public final class ExperimentoGerador {
 	 * Mede o relevo pronto: a água e a rugosidade que o AG entregou (no mapa pequeno que ele evolui),
 	 * quanto da área útil é obstáculo, se a parte caminhável é uma região só e a tortuosidade.
 	 */
-	private static Relevo medirRelevo(Terreno evoluido, ConsultaAltura chao, GradeCaminhada g, long seed) {
+	static Relevo medirRelevo(Terreno evoluido, ConsultaAltura chao, GradeCaminhada g, long seed) {
 		Map<Integer, Integer> tamanhos = new HashMap<>();
 		int caminhaveis = 0, areaUtil = 0;
 		for (int j = 0; j < g.lado; j++) {
